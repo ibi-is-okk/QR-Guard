@@ -1,0 +1,1 @@
+"""QRGuard API package."""

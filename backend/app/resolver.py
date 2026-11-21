@@ -1,0 +1,71 @@
+"""Bounded URL resolver with SSRF checks on every redirect destination."""
+import ipaddress
+import socket
+from urllib.parse import urljoin, urlsplit
+import httpx
+from .config import get_settings
+
+
+class UnsafeDestination(ValueError):
+    pass
+
+
+def validate_public_host(host: str) -> None:
+    try:
+        ip = ipaddress.ip_address(host)
+        addresses = [ip]
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+            addresses = list({ipaddress.ip_address(info[4][0]) for info in infos})
+        except socket.gaierror as exc:
+            raise UnsafeDestination("The destination hostname could not be resolved.") from exc
+    if not addresses:
+        raise UnsafeDestination("The destination hostname has no address records.")
+    for ip in addresses:
+        if not ip.is_global or ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+            raise UnsafeDestination("Private, local, reserved or non-public network destinations are blocked.")
+
+
+async def resolve_url(start_url: str) -> dict:
+    settings = get_settings()
+    current = start_url
+    chain = []
+    timeout = httpx.Timeout(settings.request_timeout_seconds)
+    headers = {"User-Agent": "QRGuard-Security-Scanner/1.0", "Accept": "text/html,*/*;q=0.8"}
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, headers=headers) as client:
+        for _ in range(settings.max_redirects + 1):
+            parsed = urlsplit(current)
+            if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+                raise UnsafeDestination("Redirect target is not a valid HTTP(S) URL.")
+            validate_public_host(parsed.hostname)
+            chain.append(current)
+            try:
+                response = await client.head(current)
+                if response.status_code in {405, 501}:
+                    # Stream the fallback GET so a server ignoring Range cannot force
+                    # the scanner to download an unbounded response body.
+                    async with client.stream("GET", current, headers={"Range": "bytes=0-0"}) as streamed:
+                        response_status = streamed.status_code
+                        response_headers = streamed.headers
+                        if response_status not in {301, 302, 303, 307, 308}:
+                            consumed = 0
+                            async for chunk in streamed.aiter_bytes():
+                                consumed += len(chunk)
+                                if consumed > settings.max_response_bytes:
+                                    raise ValueError("Destination response exceeded the configured size limit.")
+                        response = type("BoundedResponse", (), {"status_code": response_status, "headers": response_headers})()
+            except ValueError:
+                return {"resolved_url": current, "redirect_chain": chain, "status": "unresolved", "detail": "Destination response exceeded the configured size limit."}
+            except httpx.HTTPError as exc:
+                return {"resolved_url": current, "redirect_chain": chain, "status": "unresolved", "detail": f"Could not resolve destination: {type(exc).__name__}"}
+            if response.status_code in {301, 302, 303, 307, 308}:
+                location = response.headers.get("location")
+                if not location:
+                    return {"resolved_url": current, "redirect_chain": chain, "status": "unresolved", "detail": "Redirect response did not include a Location header."}
+                current = urljoin(current, location)
+                continue
+            if response.status_code >= 400:
+                return {"resolved_url": current, "redirect_chain": chain, "status": "unresolved", "detail": f"Destination returned HTTP {response.status_code}."}
+            return {"resolved_url": current, "redirect_chain": chain, "status": "resolved", "detail": "Redirect resolution completed."}
+    return {"resolved_url": current, "redirect_chain": chain, "status": "limit_exceeded", "detail": "Redirect limit exceeded."}
