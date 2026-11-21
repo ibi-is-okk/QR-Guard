@@ -11,7 +11,7 @@ QRGuard is one integrated, mobile-first QR security application. The React clien
 
 ## Requirements
 
-- Python 3.11+ recommended (Python 3.13 may work depending on package wheels).
+- Python 3.11+ (the backend requirements also install and run on Python 3.13; use `py -3.13` below if 3.11 is not installed).
 - Node.js 20+.
 - A modern browser. Camera access requires `localhost` or HTTPS.
 - Optional provider credentials for live Google Safe Browsing and URLhaus checks.
@@ -42,7 +42,9 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The Vite dev server proxies `/api` to FastAPI.
+Open `http://localhost:5173`. The Vite dev server proxies `/api` to FastAPI. If port 5173 is already taken, Vite picks the next free port (for example 5174) and prints it; the proxy works the same.
+
+To try it on a phone, open the `Network` URL Vite prints while on the same Wi-Fi. Live camera scanning needs `localhost` or HTTPS, so use **Upload image** on the phone.
 
 ### 3. Train the traditional ML models
 
@@ -72,9 +74,16 @@ The first training run downloads `distilbert-base-uncased` from Hugging Face unl
 
 ## Model switches and scan speed
 
-The dashboard includes independent switches for Random Forest, XGBoost and DistilBERT. All are enabled by default and the selection is remembered in browser local storage. Turn off any model to skip its local inference. Turning off DistilBERT generally gives the largest local inference-time reduction on CPU. Disabling models does not disable URL resolution or the configured OpenPhish, URLhaus and Google Safe Browsing checks, so total scan time may still depend on network services.
+The **Settings** tab includes independent switches for Random Forest, XGBoost and DistilBERT, and marks any model whose artifact is not installed. All are enabled by default and the selection is remembered in browser local storage. Turn off any model to skip its local inference. Turning off DistilBERT generally gives the largest local inference-time reduction on CPU. Disabling models does not disable URL resolution or the configured OpenPhish, URLhaus and Google Safe Browsing checks, so total scan time may still depend on network services.
 
 If a selected model's artifact or runtime dependency is missing, that model reports `unavailable`. A model switched off by the user reports `disabled`. Neither is treated as a benign prediction. If every model is disabled, QRGuard can still report Safe only when URL resolution and all configured intelligence checks complete cleanly; the report explicitly says the assessment did not use ML.
+
+## Frontend
+
+- Three views: **Scan**, **History** and **Settings**. Phones get a bottom tab bar; from 768px wide it becomes a sidebar. Scan reports open as a sheet.
+- Appearance follows the device's light/dark setting by default; an explicit choice in Settings is remembered.
+- Browser local storage keys: `qrguard.scan-history.v1` (last 100 scans), `qrguard.model-selection.v1` (model switches) and `qrguard.theme.v1` (theme choice; absent means follow the system).
+- Styles live in `frontend/src/styles/` (`tokens.css` holds the colours, type scale and spacing). Animation uses the `motion` library and respects the system reduced-motion setting.
 
 ## Provider configuration
 
