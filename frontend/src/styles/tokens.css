@@ -1,0 +1,252 @@
+/*
+ * QRGuard design tokens
+ *
+ * Apple-style foundations for the web: system colours that adapt to light and
+ * dark, a size-specific type scale (tracking + leading per size), translucent
+ * materials, depth and motion. Components should reference these tokens, never
+ * raw colour or pixel values.
+ *
+ * Theme: the resolved theme is always written to <html data-theme="light|dark">
+ * (by the inline script in index.html before first paint, then by
+ * src/lib/theme.js), so dark values live in exactly one block below.
+ *
+ * Contrast: every *text* colour here measures >= 4.5:1 against both the page
+ * background and the elevated surface in its theme. --label-tertiary is for
+ * non-text decoration only.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Type families ─────────────────────────────────────────────── */
+  --font-text: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ── Type scale ────────────────────────────────────────────────────
+   * Modelled on Apple's text styles. Sizes are in rem so the layout scales
+   * with the user's browser text-size setting. Tracking tightens as size
+   * grows and opens slightly below 13px; leading tightens as size grows.
+   */
+  --text-caption2: 0.6875rem;     /* 11px */
+  --leading-caption2: 1.18;
+  --tracking-caption2: 0.012em;
+
+  --text-caption1: 0.75rem;       /* 12px */
+  --leading-caption1: 1.33;
+  --tracking-caption1: 0.006em;
+
+  --text-footnote: 0.8125rem;     /* 13px */
+  --leading-footnote: 1.38;
+  --tracking-footnote: 0em;
+
+  --text-subheadline: 0.9375rem;  /* 15px */
+  --leading-subheadline: 1.33;
+  --tracking-subheadline: -0.004em;
+
+  --text-callout: 1rem;           /* 16px */
+  --leading-callout: 1.31;
+  --tracking-callout: -0.006em;
+
+  --text-body: 1.0625rem;         /* 17px */
+  --leading-body: 1.41;
+  --tracking-body: -0.01em;
+
+  --text-title3: 1.25rem;         /* 20px */
+  --leading-title3: 1.25;
+  --tracking-title3: -0.014em;
+
+  --text-title2: 1.375rem;        /* 22px */
+  --leading-title2: 1.27;
+  --tracking-title2: -0.018em;
+
+  --text-title1: 1.75rem;         /* 28px */
+  --leading-title1: 1.21;
+  --tracking-title1: -0.022em;
+
+  --text-large-title: 2.125rem;   /* 34px */
+  --leading-large-title: 1.18;
+  --tracking-large-title: -0.026em;
+
+  /* All-caps labels need open tracking regardless of size. */
+  --tracking-caps: 0.06em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ── Backgrounds (grouped style) ───────────────────────────────── */
+  --bg-grouped: #f2f2f7;          /* page */
+  --bg-elevated: #ffffff;         /* cards, sheets, grouped rows */
+  --bg-secondary: #f5f5f7;        /* inset areas inside a card */
+  --fill: #e8e8ed;                /* hover, segmented track, pressed rows */
+
+  --separator: #d2d2d7;
+  --separator-strong: #b0b0b6;
+
+  /* ── Labels ────────────────────────────────────────────────────── */
+  --label: #1d1d1f;
+  --label-secondary: #6e6e73;
+  --label-tertiary: #aeaeb2;      /* decoration only, never body text */
+
+  /* ── Tint & fills ──────────────────────────────────────────────── */
+  --tint: #0066cc;                /* links, icons, text on surfaces */
+  --accent-fill: #0071e3;         /* solid buttons; white text 4.7:1 */
+  --accent-fill-hover: #0062c3;
+  --on-accent: #ffffff;
+
+  /* ── Status (text-safe) ─────────────────────────────────────────
+   * Safe means "no threat detected", never "guaranteed".
+   * Unavailable/disabled results use --status-neutral, never --status-safe.
+   */
+  --status-safe: #1f7a35;
+  --status-warning: #b25000;
+  --status-danger: #d70015;
+  --status-info: #5856d6;
+  --status-neutral: var(--label-secondary);
+
+  --danger-fill: #d70015;         /* white text 5.4:1 */
+  --danger-fill-hover: #b8000f;
+
+  /* ── Materials ─────────────────────────────────────────────────
+   * Translucent layers for floating chrome (bars) and sheets. Built from an
+   * RGB triplet + alpha so reduced-transparency can make them opaque in one
+   * place without fighting the dark-theme block's specificity.
+   */
+  --material-rgb: 255 255 255;
+  --material-chrome-alpha: 0.72;
+  --material-thick-alpha: 0.86;
+  --material-chrome: rgb(var(--material-rgb) / var(--material-chrome-alpha));
+  --material-thick: rgb(var(--material-rgb) / var(--material-thick-alpha));
+  --material-blur: blur(20px) saturate(180%);
+  --material-edge: rgb(255 255 255 / 0.5);
+
+  --scrim: rgb(0 0 0 / 0.32);
+
+  /* ── Camera viewfinder (always dark, like the system camera) ───── */
+  --viewfinder-base: #0b0b0c;
+  --viewfinder-bg: radial-gradient(ellipse at center, #1c1c1e 0%, #0b0b0c 72%);
+  --viewfinder-border: rgb(255 255 255 / 0.16);
+  --viewfinder-label: rgb(255 255 255 / 0.92);
+  --viewfinder-secondary: rgb(255 255 255 / 0.7);
+  --viewfinder-tertiary: rgb(255 255 255 / 0.45);
+  --viewfinder-tint: #409cff;
+  --viewfinder-overlay: rgb(0 0 0 / 0.72);
+
+  /* ── Depth ─────────────────────────────────────────────────────── */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.08), 0 12px 32px rgb(0 0 0 / 0.08);
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.12), 0 32px 80px rgb(0 0 0 / 0.16);
+  --shadow-segment: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+
+  /* ── Shape ─────────────────────────────────────────────────────── */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* ── Spacing (4pt grid, rem so it scales with text) ────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* ── Motion (CSS state changes only; gestures use springs) ─────── */
+  --duration-instant: 100ms;      /* press feedback */
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* ── Legacy aliases ──────────────────────────────────────────────
+   * The pre-redesign stylesheet still uses these names. They are removed
+   * once every component has moved to the tokens above.
+   */
+  --bg: var(--bg-grouped);
+  --panel: var(--bg-elevated);
+  --panel-2: var(--bg-secondary);
+  --panel-3: var(--fill);
+  --border: var(--separator);
+  --border-strong: var(--separator-strong);
+  --text: var(--label);
+  --muted: var(--label-secondary);
+  --dim: var(--label-secondary);
+  --accent-2: var(--status-info);
+  --green: var(--status-safe);
+  --amber: var(--status-warning);
+  --red: var(--status-danger);
+  --shadow: var(--shadow-1);
+  --radius: var(--radius-lg);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-grouped: #000000;
+  --bg-elevated: #1c1c1e;
+  --bg-secondary: #242426;
+  --fill: #2c2c2e;
+
+  --separator: #38383a;
+  --separator-strong: #545458;
+
+  --label: #f5f5f7;
+  --label-secondary: #a1a1a6;
+  --label-tertiary: #636366;
+
+  --tint: #409cff;
+  --accent-fill: #0071e3;
+  --accent-fill-hover: #0077ed;
+
+  --status-safe: #30d158;
+  --status-warning: #ff9f0a;
+  --status-danger: #ff6961;
+  --status-info: #7d7aff;
+
+  --danger-fill: #d1312a;
+  --danger-fill-hover: #e0352b;
+
+  --material-rgb: 28 28 30;
+  --material-edge: rgb(255 255 255 / 0.08);
+
+  --scrim: rgb(0 0 0 / 0.56);
+
+  /* Dark UI separates layers with lighter surfaces, not heavy shadows. */
+  --shadow-1: 0 0 0 transparent;
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-3: 0 16px 48px rgb(0 0 0 / 0.5), 0 32px 96px rgb(0 0 0 / 0.4);
+  --shadow-segment: 0 3px 8px rgb(0 0 0 / 0.3);
+}
+
+/* ── Accessibility preferences ─────────────────────────────────────── */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --material-chrome-alpha: 1;
+    --material-thick-alpha: 1;
+    --material-blur: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --separator: #8e8e93;
+    --separator-strong: #636366;
+    --label-secondary: #3a3a3c;
+    --material-chrome-alpha: 0.96;
+    --material-thick-alpha: 1;
+  }
+
+  :root[data-theme="dark"] {
+    --separator: #8e8e93;
+    --separator-strong: #aeaeb2;
+    --label-secondary: #d1d1d6;
+  }
+}

@@ -4,6 +4,7 @@ import Scanner from './components/Scanner.jsx';
 import Report from './components/Report.jsx';
 import ModelSelector from './components/ModelSelector.jsx';
 import { getHealth, getProviders, scanPayload } from './lib/api.js';
+import { useTheme } from './lib/theme.js';
 
 const STORAGE_KEY = 'qrguard.scan-history.v1';
 const MODEL_PREFS_KEY = 'qrguard.model-selection.v1';
@@ -22,11 +23,11 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('newest');
-  const [theme, setTheme] = useState('dark');
+  const { resolved: theme, setPreference: setThemePreference } = useTheme();
+  const toggleTheme = () => setThemePreference(theme === 'dark' ? 'light' : 'dark');
   const [showSettings, setShowSettings] = useState(false);
   const [modelSelection, setModelSelection] = useState(() => { try { return { ...DEFAULT_MODELS, ...JSON.parse(localStorage.getItem(MODEL_PREFS_KEY) || '{}') }; } catch { return DEFAULT_MODELS; } });
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 100))); }, [history]);
   useEffect(() => { localStorage.setItem(MODEL_PREFS_KEY, JSON.stringify(modelSelection)); }, [modelSelection]);
   useEffect(() => { getHealth().then(() => setHealth('online')).catch(() => setHealth('offline')); getProviders().then(setProviders).catch(() => setProviders(null)); }, []);
@@ -56,8 +57,8 @@ export default function App() {
       <div className="sidebar-bottom"><div className="sidebar-help"><CircleHelp size={16}/><div><strong>Need a hand?</strong><span>Learn how QRGuard works</span></div><ArrowUpRight size={14}/></div><div className="profile"><div className="avatar">Q</div><div><strong>QRGuard workspace</strong><span>Local session</span></div><button className="tiny-icon" aria-label="Settings" onClick={() => setShowSettings(v => !v)}><Settings2 size={16}/></button></div></div>
     </aside>
     <main className="main-content" id="dashboard">
-      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div><div className="top-actions"><span className={`api-indicator ${health}`}><i/>{health === 'online' ? 'System operational' : health === 'checking' ? 'Connecting' : 'Backend offline'}</span><button className="icon-button" aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button><button className="icon-button" aria-label="Settings" onClick={() => setShowSettings(v => !v)}><Settings2 size={17}/></button></div></header>
-      {showSettings && <div className="settings-popover"><div><strong>Appearance</strong><span>Choose your dashboard theme</span></div><button className="button-secondary" onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Switch to light' : 'Switch to dark'}</button><button className="tiny-icon" aria-label="Close settings" onClick={() => setShowSettings(false)}><X size={15}/></button></div>}
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div><div className="top-actions"><span className={`api-indicator ${health}`}><i/>{health === 'online' ? 'System operational' : health === 'checking' ? 'Connecting' : 'Backend offline'}</span><button className="icon-button" aria-label="Toggle theme" title="Toggle theme" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button><button className="icon-button" aria-label="Settings" onClick={() => setShowSettings(v => !v)}><Settings2 size={17}/></button></div></header>
+      {showSettings && <div className="settings-popover"><div><strong>Appearance</strong><span>Choose your dashboard theme</span></div><button className="button-secondary" onClick={toggleTheme}>{theme === 'dark' ? 'Switch to light' : 'Switch to dark'}</button><button className="tiny-icon" aria-label="Close settings" onClick={() => setShowSettings(false)}><X size={15}/></button></div>}
       <div className="page-heading"><div><div className="eyebrow">{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date()).toUpperCase()}</div><h1>Your QR security dashboard<span>.</span></h1><p>Scan with confidence. Know what’s behind every code.</p></div><a className="button-primary quick-scan" href="#scanner"><Command size={16}/> Quick scan <ArrowUpRight size={15}/></a></div>
       {error && <div className="error-banner" role="alert"><ShieldAlert size={17}/><span>{error}</span><button className="tiny-icon" onClick={() => setError('')} aria-label="Dismiss error"><X size={15}/></button></div>}
       {busy && <div className="processing-banner"><span className="spinner"/> Analyzing QR payload and checking available security sources…</div>}
