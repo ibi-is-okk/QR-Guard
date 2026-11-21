@@ -1,0 +1,229 @@
+/*
+ * Modal sheet + alert. Phone-first: a bottom sheet with a grabber; from
+ * 768px a centred dialog. Positioning is CSS; motion handles enter/exit/drag.
+ */
+
+.sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.sheet {
+  /* Re-point surface tokens so grouped lists inside read as raised cells. */
+  --bg-elevated: var(--sheet-cell);
+  --fill: var(--sheet-fill);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
+  overflow: hidden;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--sheet-bg);
+  box-shadow: var(--shadow-3);
+}
+
+.sheet:focus {
+  outline: none;
+}
+
+@media (min-width: 768px) {
+  .sheet-layer {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .sheet {
+    width: min(42.5rem, 100%);
+    max-height: min(88dvh, 56rem);
+    border-radius: var(--radius-xl);
+  }
+}
+
+/* ── Header (drag handle on phones) ───────────────────────────────────── */
+
+.sheet-header {
+  flex: none;
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  touch-action: none; /* the header drags the sheet; content below scrolls */
+}
+
+.sheet-grabber {
+  width: 2.25rem;
+  height: 0.3125rem;
+  margin: 0 auto var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--label-tertiary);
+}
+
+@media (min-width: 768px) {
+  .sheet-header {
+    padding-top: var(--space-5);
+  }
+}
+
+.sheet-titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sheet-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet-titles h2 {
+  margin: 0;
+  font-size: var(--text-title3);
+  letter-spacing: var(--tracking-title3);
+  line-height: var(--leading-title3);
+  font-weight: var(--weight-bold);
+}
+
+.sheet-subtitle {
+  display: block;
+  margin-top: 2px;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* Round close button, iOS style; hit area extends past the glyph. */
+.sheet-close {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label-secondary);
+  touch-action: manipulation;
+  transition: transform var(--duration-instant) var(--ease-out);
+}
+
+.sheet-close::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.sheet-close:active {
+  transform: scale(0.92);
+}
+
+/* ── Body + footer ────────────────────────────────────────────────────── */
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-5) var(--space-6);
+}
+
+.sheet-footer {
+  flex: none;
+  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, var(--separator) 70%, transparent);
+  background: rgb(var(--material-rgb) / var(--material-chrome-alpha));
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+@media (min-width: 768px) {
+  .sheet-footer {
+    padding-bottom: var(--space-4);
+  }
+}
+
+/* ── Alert ────────────────────────────────────────────────────────────── */
+
+.alert-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+
+.alert-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.alert {
+  --fill: var(--sheet-fill);
+
+  position: relative;
+  width: min(20rem, 100%);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--material-thick);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  box-shadow: var(--shadow-3);
+  text-align: center;
+}
+
+.alert-symbol {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-3);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+  color: var(--status-warning);
+}
+
+.alert.destructive .alert-symbol {
+  background: color-mix(in srgb, var(--status-danger) 16%, transparent);
+  color: var(--status-danger);
+}
+
+.alert h3 {
+  margin: 0;
+  font-size: var(--text-body);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-semibold);
+}
+
+.alert p {
+  margin: var(--space-2) 0 0;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.alert-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.alert-actions button {
+  min-width: 0;
+  padding: 0 var(--space-3);
+  white-space: normal;
+}

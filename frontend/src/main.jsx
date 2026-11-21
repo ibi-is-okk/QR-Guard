@@ -7,5 +7,7 @@ import './styles.css';
 import './styles/shell.css';
 import './styles/controls.css';
 import './styles/scanner.css';
+import './styles/sheet.css';
+import './styles/report.css';
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
