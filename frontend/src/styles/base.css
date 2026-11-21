@@ -44,6 +44,10 @@ select {
 button {
   color: inherit;
   cursor: pointer;
+  /* No 300ms double-tap wait, and a long press doesn't select the label. */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 a {

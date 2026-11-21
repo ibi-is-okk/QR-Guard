@@ -78,7 +78,6 @@
   /* ── Backgrounds (grouped style) ───────────────────────────────── */
   --bg-grouped: #f2f2f7;          /* page */
   --bg-elevated: #ffffff;         /* cards, sheets, grouped rows */
-  --bg-secondary: #f5f5f7;        /* inset areas inside a card */
   --fill: #e8e8ed;                /* hover, segmented track, pressed rows */
 
   --separator: #d2d2d7;
@@ -174,26 +173,6 @@
   --duration-base: 300ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
-
-  /* ── Legacy aliases ──────────────────────────────────────────────
-   * The pre-redesign stylesheet still uses these names. They are removed
-   * once every component has moved to the tokens above.
-   */
-  --bg: var(--bg-grouped);
-  --panel: var(--bg-elevated);
-  --panel-2: var(--bg-secondary);
-  --panel-3: var(--fill);
-  --border: var(--separator);
-  --border-strong: var(--separator-strong);
-  --text: var(--label);
-  --muted: var(--label-secondary);
-  --dim: var(--label-secondary);
-  --accent-2: var(--status-info);
-  --green: var(--status-safe);
-  --amber: var(--status-warning);
-  --red: var(--status-danger);
-  --shadow: var(--shadow-1);
-  --radius: var(--radius-lg);
 }
 
 :root[data-theme="dark"] {
@@ -201,7 +180,6 @@
 
   --bg-grouped: #000000;
   --bg-elevated: #1c1c1e;
-  --bg-secondary: #242426;
   --fill: #2c2c2e;
 
   --separator: #38383a;

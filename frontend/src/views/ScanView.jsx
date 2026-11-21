@@ -12,8 +12,15 @@ export default function ScanView({ onDecoded, busy, error, onDismissError, healt
       <WifiOff size={17} aria-hidden="true"/>
       <span>The analysis service is offline. Codes can still be decoded, but they can’t be checked until it’s reachable again.</span>
     </div>}
-    {error && <div className="error-banner" role="alert"><ShieldAlert size={17}/><span>{error}</span><button className="tiny-icon" onClick={onDismissError} aria-label="Dismiss error"><X size={15}/></button></div>}
-    {busy && <div className="processing-banner" role="status"><span className="spinner"/> Analyzing QR payload and checking available security sources…</div>}
+    {error && <div className="notice error" role="alert">
+      <ShieldAlert size={17} aria-hidden="true"/>
+      <span className="notice-text">{error}</span>
+      <button type="button" className="tiny-icon" onClick={onDismissError} aria-label="Dismiss error"><X size={16}/></button>
+    </div>}
+    {busy && <div className="notice progress" role="status">
+      <span className="spinner" aria-hidden="true"/>
+      <span className="notice-text">Analyzing QR payload and checking available security sources…</span>
+    </div>}
 
     <Scanner onDecoded={onDecoded} busy={busy}/>
 

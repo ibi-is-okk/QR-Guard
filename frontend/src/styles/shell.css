@@ -287,9 +287,52 @@
   color: var(--status-warning);
 }
 
-.view .error-banner,
-.view .processing-banner {
-  margin-bottom: var(--space-4);
+.notice-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.notice.error {
+  background: color-mix(in srgb, var(--status-danger) 10%, var(--bg-elevated));
+}
+
+.notice.error > svg {
+  color: var(--status-danger);
+}
+
+.notice.error .tiny-icon {
+  margin: -6px -8px -6px 0;
+}
+
+.notice.progress {
+  align-items: center;
+  color: var(--label-secondary);
+}
+
+/* Activity indicator. With reduced motion it pulses instead of spinning. */
+.spinner {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid color-mix(in srgb, var(--tint) 25%, transparent);
+  border-top-color: var(--tint);
+  border-radius: 50%;
+  animation: spinner-rotate 0.8s linear infinite;
+}
+
+@keyframes spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinner-pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    border-color: var(--tint);
+    animation: spinner-pulse 1.6s ease-in-out infinite;
+  }
 }
 
 /* ── Link row (navigates elsewhere) ──────────────────────────────────── */

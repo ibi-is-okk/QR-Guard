@@ -178,7 +178,8 @@
   padding: 3px var(--space-2);
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--tag) 14%, transparent);
-  color: var(--tag);
+  /* 75% status + 25% label keeps small tag text >= 4.5:1 on its own tint. */
+  color: color-mix(in srgb, var(--tag) 75%, var(--label));
   font-size: var(--text-caption1);
   letter-spacing: var(--tracking-caption1);
   line-height: var(--leading-caption1);
@@ -193,7 +194,7 @@
 
 .status-tag.neutral {
   background: var(--fill);
-  color: var(--label-secondary);
+  color: color-mix(in srgb, var(--label-secondary) 75%, var(--label));
 }
 
 /* ── Disclosures (ML, redirects, technical) ───────────────────────────── */
@@ -331,5 +332,5 @@
 }
 
 .button-secondary.is-copied {
-  color: var(--status-safe);
+  color: color-mix(in srgb, var(--status-safe) 75%, var(--label));
 }

@@ -50,7 +50,7 @@ export default function HistoryView({ history, filtered, stats, query, onQueryCh
               <span className={`history-symbol ${item.verdict}`} aria-hidden="true"><VerdictIcon item={item}/></span>
               <span className="history-main">
                 <span className="history-title">{rowTitle(item)}</span>
-                <span className="history-meta">{typeLabel(item.payload_type)} ·<time dateTime={item.created_at}>{timeAgo(item.created_at)}</time></span>
+                <span className="history-meta">{typeLabel(item.payload_type)}{' · '}<time dateTime={item.created_at}>{timeAgo(item.created_at)}</time></span>
               </span>
               <span className={`verdict-chip ${item.verdict}`}>{label(item.verdict)}</span>
               <ChevronRight className="history-chevron" size={18} aria-hidden="true"/>

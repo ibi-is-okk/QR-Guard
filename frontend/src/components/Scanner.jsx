@@ -100,7 +100,7 @@ export default function Scanner({ onDecoded, busy }) {
         <button className="icon-button" title="Retry camera" aria-label="Retry camera" onClick={() => startCamera()}><RefreshCw size={18}/></button>
       </> : <>
         <button className="button-primary scanner-primary" disabled={busy} onClick={() => fileRef.current?.click()}><ImagePlus size={18}/> Choose image</button>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => processFile(e.target.files?.[0])}/>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { processFile(e.target.files?.[0]); e.target.value = ''; }}/>
       </>}
     </div>
 
