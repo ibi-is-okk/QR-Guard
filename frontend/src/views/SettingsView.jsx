@@ -39,9 +39,9 @@ export default function SettingsView({ themePreference, onThemeChange, modelSele
       <p className="settings-group-footer">System matches your device’s light or dark setting.</p>
     </section>
 
-    <section className="settings-group" aria-label="Machine-learning models">
-      <ModelSelector selectedModels={modelSelection} onChange={onModelSelectionChange} disabled={busy}/>
-    </section>
+    <ModelSelector
+      selectedModels={modelSelection} onChange={onModelSelectionChange} disabled={busy}
+      availability={providersState === 'ready' ? providers?.ml?.models || null : null}/>
 
     <section className="settings-group" aria-labelledby="settings-intel">
       <h2 className="settings-group-title" id="settings-intel">Threat intelligence</h2>

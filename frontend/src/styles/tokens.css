@@ -85,6 +85,8 @@
   --separator-strong: #b0b0b6;
 
   --segment-thumb: #ffffff;       /* selected segment in a segmented control */
+  --switch-off: #e9e9eb;          /* switch track when off */
+  --switch-thumb: #ffffff;
 
   /* ── Labels ────────────────────────────────────────────────────── */
   --label: #1d1d1f;
@@ -200,6 +202,7 @@
   --separator-strong: #545458;
 
   --segment-thumb: #5a5a5f;
+  --switch-off: #39393d;
 
   --label: #f5f5f7;
   --label-secondary: #a1a1a6;
