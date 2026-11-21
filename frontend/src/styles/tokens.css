@@ -84,6 +84,8 @@
   --separator: #d2d2d7;
   --separator-strong: #b0b0b6;
 
+  --segment-thumb: #ffffff;       /* selected segment in a segmented control */
+
   /* ── Labels ────────────────────────────────────────────────────── */
   --label: #1d1d1f;
   --label-secondary: #6e6e73;
@@ -196,6 +198,8 @@
 
   --separator: #38383a;
   --separator-strong: #545458;
+
+  --segment-thumb: #5a5a5f;
 
   --label: #f5f5f7;
   --label-secondary: #a1a1a6;

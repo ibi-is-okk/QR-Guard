@@ -1,0 +1,530 @@
+/*
+ * App shell: navigation, view layout, view headers, grouped lists, segmented
+ * control. Phone-first: a translucent bottom tab bar; from 768px the same
+ * <nav> becomes a sidebar.
+ */
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ── Navigation: bottom tab bar (phones) ─────────────────────────────── */
+
+.app-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--material-chrome);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  border-top: 1px solid color-mix(in srgb, var(--separator) 70%, transparent);
+}
+
+.app-nav-brand,
+.app-nav-status,
+.app-nav-selection {
+  display: none;
+}
+
+.app-nav-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 auto;
+  padding: 0;
+  max-width: 32rem;
+  list-style: none;
+}
+
+.app-nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 3.0625rem; /* 49px */
+  color: var(--label-secondary);
+  font-size: var(--text-caption2);
+  letter-spacing: var(--tracking-caption2);
+  line-height: var(--leading-caption2);
+  font-weight: var(--weight-medium);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.app-nav-item[aria-current="page"] {
+  color: var(--tint);
+}
+
+/* Press feedback on touch-down, not on release. */
+.app-nav-item:active .app-nav-icon,
+.app-nav-item:active .app-nav-label {
+  opacity: 0.55;
+}
+
+/* ── Navigation: sidebar (tablets and desktop) ───────────────────────── */
+
+@media (min-width: 768px) {
+  .app-nav {
+    inset: 0 auto 0 0;
+    width: 15rem;
+    display: flex;
+    flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-3) calc(env(safe-area-inset-bottom) + var(--space-4));
+    border-top: 0;
+    border-right: 1px solid color-mix(in srgb, var(--separator) 70%, transparent);
+  }
+
+  .app-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-3) var(--space-6);
+    font-size: var(--text-title3);
+    letter-spacing: var(--tracking-title3);
+    line-height: var(--leading-title3);
+    font-weight: var(--weight-semibold);
+  }
+
+  .app-nav-mark {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  .app-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    max-width: none;
+  }
+
+  .app-nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    height: 2.75rem; /* 44px: comfortable for touch on tablets */
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--label);
+    font-size: var(--text-subheadline);
+    letter-spacing: var(--tracking-subheadline);
+    line-height: var(--leading-subheadline);
+    font-weight: var(--weight-medium);
+    transition: background-color var(--duration-instant) var(--ease-out);
+  }
+
+  .app-nav-item .app-nav-icon {
+    color: var(--tint);
+  }
+
+  .app-nav-item[aria-current="page"] {
+    color: var(--label);
+    font-weight: var(--weight-semibold);
+  }
+
+  .app-nav-item:active {
+    background: color-mix(in srgb, var(--fill) 70%, transparent);
+  }
+
+  .app-nav-item:active .app-nav-icon,
+  .app-nav-item:active .app-nav-label {
+    opacity: 1;
+  }
+
+  /* Springs between items (motion layoutId). */
+  .app-nav-selection {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--fill);
+  }
+
+  .app-nav-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding: var(--space-3);
+    color: var(--label-secondary);
+    font-size: var(--text-footnote);
+    letter-spacing: var(--tracking-footnote);
+    line-height: var(--leading-footnote);
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .app-nav-item:hover:not([aria-current="page"]) {
+    background: color-mix(in srgb, var(--fill) 55%, transparent);
+  }
+}
+
+/* Status dots: connection health, not scan safety. */
+.app-nav-status i,
+.status-value i {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--label-tertiary);
+}
+
+.app-nav-status.online i,
+.status-value.online i {
+  background: var(--status-safe);
+}
+
+.app-nav-status.checking i,
+.status-value.checking i {
+  background: var(--status-warning);
+}
+
+.app-nav-status.offline i,
+.status-value.offline i {
+  background: var(--status-danger);
+}
+
+/* ── Main column ─────────────────────────────────────────────────────── */
+
+.app-main {
+  padding: calc(env(safe-area-inset-top) + var(--space-6)) max(var(--space-4), env(safe-area-inset-right)) calc(3.0625rem + env(safe-area-inset-bottom) + var(--space-8)) max(var(--space-4), env(safe-area-inset-left));
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    margin-left: 15rem;
+    padding: var(--space-10) var(--space-8) var(--space-12);
+  }
+}
+
+.view {
+  max-width: 45rem;
+  margin: 0 auto;
+}
+
+.view-history {
+  max-width: 52rem;
+}
+
+/* ── View header (large title) ───────────────────────────────────────── */
+
+.view-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.view-header h1 {
+  margin: 0;
+  font-size: var(--text-large-title);
+  letter-spacing: var(--tracking-large-title);
+  line-height: var(--leading-large-title);
+  font-weight: var(--weight-bold);
+}
+
+.view-header h1:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.view-header p {
+  margin: var(--space-1) 0 0;
+  color: var(--label-secondary);
+  font-size: var(--text-subheadline);
+  letter-spacing: var(--tracking-subheadline);
+  line-height: var(--leading-subheadline);
+}
+
+.view-footnote {
+  margin: var(--space-6) var(--space-4) 0;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+  text-align: center;
+}
+
+/* ── Inline notices ──────────────────────────────────────────────────── */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  font-size: var(--text-subheadline);
+  letter-spacing: var(--tracking-subheadline);
+  line-height: var(--leading-subheadline);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.notice.warning {
+  background: color-mix(in srgb, var(--status-warning) 12%, var(--bg-elevated));
+}
+
+.notice.warning svg {
+  color: var(--status-warning);
+}
+
+.view .error-banner,
+.view .processing-banner {
+  margin-bottom: var(--space-4);
+}
+
+/* ── Link row (navigates elsewhere) ──────────────────────────────────── */
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3rem;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-1);
+  color: var(--label);
+  font-size: var(--text-subheadline);
+  letter-spacing: var(--tracking-subheadline);
+  line-height: var(--leading-subheadline);
+  transition: background-color var(--duration-instant) var(--ease-out);
+}
+
+.link-row > svg {
+  flex: none;
+  color: var(--tint);
+}
+
+.link-row-action {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+  color: var(--label-secondary);
+}
+
+.link-row:active {
+  background: var(--fill);
+}
+
+@media (hover: hover) {
+  .link-row:hover {
+    background: color-mix(in srgb, var(--fill) 45%, var(--bg-elevated));
+  }
+}
+
+/* ── History summary ─────────────────────────────────────────────────── */
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-1);
+}
+
+.summary-strip > div {
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
+
+.summary-strip > div + div {
+  border-left: 1px solid var(--separator);
+}
+
+.summary-strip dt {
+  overflow: hidden;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary-strip dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-title2);
+  letter-spacing: var(--tracking-title2);
+  line-height: var(--leading-title2);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-strip .safe dd { color: var(--status-safe); }
+.summary-strip .suspicious dd { color: var(--status-warning); }
+.summary-strip .dangerous dd { color: var(--status-danger); }
+
+@media (min-width: 768px) {
+  .summary-strip > div {
+    padding: 0 var(--space-5);
+  }
+}
+
+/* ── Settings: inset grouped lists ───────────────────────────────────── */
+
+.settings-group {
+  margin-bottom: var(--space-8);
+}
+
+.settings-group-title {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-4);
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-caps);
+  line-height: var(--leading-footnote);
+  font-weight: var(--weight-regular);
+  text-transform: uppercase;
+}
+
+.settings-group-footer {
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-4);
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.grouped {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-1);
+  list-style: none;
+}
+
+.grouped-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Inset separator, aligned with the text like iOS. */
+.grouped-row + .grouped-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--space-4);
+  height: 1px;
+  background: var(--separator);
+}
+
+.grouped-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.grouped-row-title {
+  font-size: var(--text-callout);
+  letter-spacing: var(--tracking-callout);
+  line-height: var(--leading-callout);
+}
+
+.grouped-row-detail {
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.grouped-row-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--label-secondary);
+  font-size: var(--text-subheadline);
+  letter-spacing: var(--tracking-subheadline);
+  line-height: var(--leading-subheadline);
+  text-align: right;
+}
+
+/* ── Segmented control ───────────────────────────────────────────────── */
+
+.segmented {
+  display: inline-grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill);
+}
+
+.segmented-option {
+  position: relative;
+  isolation: isolate;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--label);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: var(--weight-medium);
+  touch-action: manipulation;
+}
+
+.segmented-option[aria-checked="true"] {
+  font-weight: var(--weight-semibold);
+}
+
+.segmented-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.segmented-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--segment-thumb);
+  box-shadow: var(--shadow-segment);
+}
+
+.segmented-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: opacity var(--duration-instant) var(--ease-out);
+}
+
+.segmented-option:active:not(:disabled) .segmented-label {
+  opacity: 0.55;
+}
