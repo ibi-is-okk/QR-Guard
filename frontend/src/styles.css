@@ -1403,6 +1403,11 @@
   color: var(--dim);
 }
 
+.status-tag.suspicious {
+  color: var(--status-warning);
+  background: color-mix(in srgb, var(--status-warning) 12%, transparent);
+}
+
 .status-tag.neutral {
   color: var(--muted);
   background: var(--panel-3);

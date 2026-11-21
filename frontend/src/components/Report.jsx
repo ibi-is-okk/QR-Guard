@@ -10,10 +10,20 @@ const verdictMeta = {
 };
 const modelLabels = { random_forest: 'Random Forest', xgboost: 'XGBoost', distilbert: 'DistilBERT' };
 
+// "available" only means a model ran; it says nothing about the URL, so it is
+// neutral. The model's verdict is shown separately by Prediction.
 function Status({ value }) {
-  const cls = value === 'match' ? 'dangerous' : value === 'clean' || value === 'available' ? 'safe' : value === 'disabled' ? 'neutral' : 'unknown';
+  const cls = value === 'match' ? 'dangerous' : value === 'clean' ? 'safe' : value === 'available' || value === 'disabled' ? 'neutral' : 'unknown';
   const label = value === 'match' ? 'Threat match' : value === 'clean' ? 'No match' : value === 'available' ? 'Completed' : value === 'disabled' ? 'Disabled' : 'Unavailable';
   return <span className={`status-tag ${cls}`}>{label}</span>;
+}
+
+// A malicious prediction from a completed model contributes to Suspicious, so
+// it uses the warning style. Other predictions stay plain text, never green.
+function Prediction({ value }) {
+  if (!value) return null;
+  if (value === 'malicious') return <span className="status-tag suspicious">Predicted malicious</span>;
+  return <small>Predicted {value}</small>;
 }
 
 export default function Report({ report, onClose }) {
@@ -51,7 +61,7 @@ export default function Report({ report, onClose }) {
               const item = modelResults[key] || { status: 'unavailable', detail: 'No per-model result was returned.' };
               return <div className="model-result-row" key={key}>
                 <div className="model-result-copy"><strong>{title}</strong><small>{item.detail || 'No additional model details.'}</small></div>
-                <div className="model-result-meta"><Status value={item.status}/>{item.score != null && <span>{Math.round(item.score * 100)}% malicious score</span>}{item.prediction && <small>{item.prediction}</small>}</div>
+                <div className="model-result-meta"><Status value={item.status}/>{item.score != null && <span>{Math.round(item.score * 100)}% malicious score</span>}<Prediction value={item.prediction}/></div>
               </div>;
             })}
           </div>}
