@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import { Camera, CameraOff, ImagePlus, RefreshCw, ScanLine, UploadCloud, X } from 'lucide-react';
+import { Camera, CameraOff, ImagePlus, RefreshCw, ScanLine, UploadCloud } from 'lucide-react';
+import SegmentedControl from './SegmentedControl.jsx';
+
+const MODES = [
+  { value: 'camera', label: 'Camera', icon: Camera },
+  { value: 'upload', label: 'Upload image', icon: ImagePlus },
+];
 
 export default function Scanner({ onDecoded, busy }) {
   const scannerRef = useRef(null);
@@ -57,28 +63,47 @@ export default function Scanner({ onDecoded, busy }) {
     } finally { try { reader.clear(); } catch { /* no-op */ } }
   }
 
+  function changeMode(next) {
+    if (next === mode) return;
+    if (next === 'camera') { setMode('camera'); setMessage('Start your camera to scan a QR code.'); }
+    else { stopCamera(); setMode('upload'); setMessage('Choose or drop an image containing a QR code.'); }
+  }
+
   useEffect(() => () => { if (scannerRef.current?.isScanning) scannerRef.current.stop().catch(() => {}); }, []);
-  return <section className="card scanner-card" id="scanner">
-    <div className="card-heading"><div><div className="eyebrow">SCAN A CODE</div><h2>Inspect before you connect.</h2><p>Point your camera at a QR code or upload an image.</p></div><span className={`live-pill ${active ? 'live' : ''}`}><i />{active ? 'LIVE SCAN' : 'STANDBY'}</span></div>
-    <div className="scanner-tabs" role="tablist" aria-label="Scan method">
-      <button className={mode === 'camera' ? 'selected' : ''} onClick={() => { setMode('camera'); setMessage('Start your camera to scan a QR code.'); }}><Camera size={15}/> Camera</button>
-      <button className={mode === 'upload' ? 'selected' : ''} onClick={() => { stopCamera(); setMode('upload'); setMessage('Choose or drop an image containing a QR code.'); }}><ImagePlus size={15}/> Upload image</button>
+
+  return <section className="card scanner" id="scanner" aria-label="QR scanner">
+    <SegmentedControl label="Scan method" options={MODES} value={mode} onChange={changeMode}/>
+
+    <div
+      className={`viewfinder ${dragging ? 'dragging' : ''} ${active ? 'live' : ''}`}
+      onDragOver={e => { e.preventDefault(); setDragging(true); }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={e => { e.preventDefault(); setDragging(false); processFile(e.dataTransfer.files?.[0]); }}
+    >
+      <div id="qr-camera-region" className="camera-region"/>
+      {active && <span className="viewfinder-badge"><i aria-hidden="true"/>Live</span>}
+      {!active && <div className="viewfinder-placeholder">
+        <div className="viewfinder-frame" aria-hidden="true">
+          <span className="corner tl"/><span className="corner tr"/><span className="corner bl"/><span className="corner br"/>
+          {mode === 'camera' ? <ScanLine size={40} strokeWidth={1.5}/> : <ImagePlus size={40} strokeWidth={1.5}/>}
+        </div>
+        <strong>{mode === 'camera' ? 'Your scanner is ready' : 'Drop your QR image here'}</strong>
+        <span>{mode === 'camera' ? 'Start the camera to activate live scanning' : 'PNG, JPG, WEBP · Up to 10 MB'}</span>
+      </div>}
+      {mode === 'upload' && <div className="drop-overlay" aria-hidden="true"><UploadCloud size={22}/><span>Drop image to scan</span></div>}
     </div>
-    <div className={`scan-stage ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); setDragging(false); processFile(e.dataTransfer.files?.[0]); }}>
-      <div id="qr-camera-region" className="camera-region" />
-      {!active && <div className="scan-placeholder"><div className="scan-graphic"><span className="corner tl"/><span className="corner tr"/><span className="corner bl"/><span className="corner br"/><ScanLine size={42}/></div><strong>{mode === 'camera' ? 'Your scanner is ready' : 'Drop your QR image here'}</strong><span>{mode === 'camera' ? 'Start the camera to activate live scanning' : 'PNG, JPG, WEBP · Up to 10 MB'}</span></div>}
-      {mode === 'upload' && <div className="drop-overlay"><UploadCloud size={18}/><span>Drop image to scan</span></div>}
-    </div>
+
     <div className="scanner-actions">
       {mode === 'camera' ? <>
-        <button className="button-primary" disabled={busy} onClick={() => active ? stopCamera() : startCamera()}>{active ? <><CameraOff size={16}/> Stop camera</> : <><Camera size={16}/> Start camera</>}</button>
-        {cameras.length > 1 && <select aria-label="Choose camera" value={cameraId} onChange={e => startCamera(e.target.value)}>{cameras.map(c => <option key={c.id} value={c.id}>{c.label || `Camera ${cameras.indexOf(c)+1}`}</option>)}</select>}
-        <button className="icon-button" title="Retry camera" aria-label="Retry camera" onClick={() => startCamera()}><RefreshCw size={16}/></button>
+        <button className="button-primary scanner-primary" disabled={busy} onClick={() => active ? stopCamera() : startCamera()}>{active ? <><CameraOff size={18}/> Stop camera</> : <><Camera size={18}/> Start camera</>}</button>
+        {cameras.length > 1 && <select className="select" aria-label="Choose camera" value={cameraId} onChange={e => startCamera(e.target.value)}>{cameras.map(c => <option key={c.id} value={c.id}>{c.label || `Camera ${cameras.indexOf(c)+1}`}</option>)}</select>}
+        <button className="icon-button" title="Retry camera" aria-label="Retry camera" onClick={() => startCamera()}><RefreshCw size={18}/></button>
       </> : <>
-        <button className="button-primary" disabled={busy} onClick={() => fileRef.current?.click()}><ImagePlus size={16}/> Choose image</button>
+        <button className="button-primary scanner-primary" disabled={busy} onClick={() => fileRef.current?.click()}><ImagePlus size={18}/> Choose image</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => processFile(e.target.files?.[0])}/>
       </>}
     </div>
-    <div className="scanner-message" role="status"><span className="message-dot"/>{message}</div>
+
+    <p className="scanner-message" role="status">{message}</p>
   </section>;
 }

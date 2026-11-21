@@ -1,0 +1,197 @@
+/*
+ * Scanner: segmented mode switch, a camera viewfinder that is always dark
+ * (like the system camera), and the primary action underneath.
+ */
+
+.scanner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.scanner > .segmented {
+  align-self: flex-start;
+}
+
+/* ── Viewfinder ───────────────────────────────────────────────────────── */
+
+.viewfinder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 26rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--viewfinder-bg);
+  color: var(--viewfinder-label);
+  isolation: isolate;
+}
+
+.viewfinder.dragging {
+  box-shadow: inset 0 0 0 2px var(--viewfinder-tint);
+}
+
+/* html5-qrcode renders its <video> and scan region into this element. */
+.camera-region {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.camera-region video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.camera-region img {
+  max-width: 100%;
+}
+
+.camera-region #qr-shaded-region {
+  border-color: rgb(0 0 0 / 0.45) !important;
+}
+
+/* Placeholder while the camera is off. */
+.viewfinder-placeholder {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6);
+  text-align: center;
+  pointer-events: none;
+}
+
+.viewfinder-placeholder strong {
+  margin-top: var(--space-4);
+  font-size: var(--text-body);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-semibold);
+}
+
+.viewfinder-placeholder span {
+  color: var(--viewfinder-secondary);
+  font-size: var(--text-subheadline);
+  letter-spacing: var(--tracking-subheadline);
+  line-height: var(--leading-subheadline);
+}
+
+.viewfinder-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  color: var(--viewfinder-tertiary);
+}
+
+/* Rounded corner brackets, like the system QR reticle. */
+.corner {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0 solid var(--viewfinder-label);
+}
+
+.corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 12px; }
+.corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 12px; }
+.corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 12px; }
+.corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 12px; }
+
+/* "Live" badge: a dark material chip over the video. Green dot = camera in use. */
+.viewfinder-badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  color: #fff;
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+.viewfinder-badge i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #30d158;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .viewfinder-badge {
+    background: rgb(0 0 0 / 0.85);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Drag-and-drop target, shown only while an image is dragged over. */
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--viewfinder-overlay);
+  color: var(--viewfinder-tint);
+  font-size: var(--text-callout);
+  letter-spacing: var(--tracking-callout);
+  font-weight: var(--weight-semibold);
+}
+
+.viewfinder.dragging .drop-overlay {
+  display: flex;
+}
+
+/* ── Actions and status ───────────────────────────────────────────────── */
+
+.scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scanner-primary {
+  flex: 1 1 12rem;
+  min-height: 3.125rem; /* 50px: the main action on the screen */
+  font-size: var(--text-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.scanner-actions .select {
+  flex: 1 1 10rem;
+  min-height: 3.125rem;
+}
+
+.scanner-actions .icon-button {
+  width: 3.125rem;
+  height: 3.125rem;
+}
+
+.scanner-message {
+  margin: 0;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  letter-spacing: var(--tracking-footnote);
+  line-height: var(--leading-footnote);
+  text-align: center;
+}

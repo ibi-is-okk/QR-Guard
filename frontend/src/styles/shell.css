@@ -236,7 +236,9 @@
   font-weight: var(--weight-bold);
 }
 
-.view-header h1:focus:not(:focus-visible) {
+/* Focused only programmatically (tabindex=-1) so screen readers announce the
+   new view; it is never a Tab stop, so it needs no visible ring. */
+.view-header h1:focus {
   outline: none;
 }
 
