@@ -1,0 +1,190 @@
+{
+  "allowlist": {
+    "source": "Tranco top 10,000",
+    "list_id": "648JX",
+    "created_on": "2026-11-29T22:00:01.887327",
+    "domains": 10000
+  },
+  "test": {
+    "n": 44693,
+    "benign_trusted": 1999,
+    "malicious_trusted": 989,
+    "benign_trusted_share": 0.08862386948040432
+  },
+  "fresh": {
+    "n": 300,
+    "trusted": 0,
+    "trusted_domains": {}
+  },
+  "malicious_test_trusted_top_domains": {
+    "ietf.org": 42,
+    "microsoft.com": 42,
+    "theregister.co.uk": 39,
+    "gnu.org": 36,
+    "yahoo.com": 35,
+    "onlamp.com": 28,
+    "ed.ac.uk": 27,
+    "mozilla.org": 19,
+    "demon.co.uk": 16,
+    "wisc.edu": 14,
+    "umich.edu": 14,
+    "berkeley.edu": 13,
+    "stanford.edu": 13,
+    "acm.org": 12,
+    "wizards.com": 11
+  },
+  "models": {
+    "random_forest": {
+      "threshold": 0.7865853514477973,
+      "without": {
+        "fpr": 0.02017201631494946,
+        "recall": 0.46008944301395854,
+        "precision": 0.9572368421052632,
+        "accuracy": 0.7223950059293401,
+        "fp": 455,
+        "tp": 10185,
+        "fn": 11952,
+        "tn": 22101
+      },
+      "with": {
+        "fpr": 0.017910977123603476,
+        "recall": 0.4473957627501468,
+        "precision": 0.9608071400853706,
+        "accuracy": 0.7172487861633813,
+        "fp": 404,
+        "tp": 9904,
+        "fn": 12233,
+        "tn": 22152
+      },
+      "fresh_detection_without": 0.51,
+      "fresh_detection_with": 0.51,
+      "fresh_lost_to_allowlist": 0,
+      "test_fp_removed": 51,
+      "test_tp_lost": 281,
+      "recall_kaggle_without": 0.3396017699115044,
+      "recall_kaggle_with": 0.31224859211584877,
+      "n_malicious_kaggle": 9944,
+      "recall_phishtank_phiusiil_without": 0.5583531534487001,
+      "recall_phishtank_phiusiil_with": 0.5576150250143525,
+      "n_malicious_phishtank_phiusiil": 12193
+    },
+    "xgboost": {
+      "threshold": 0.8335763216018677,
+      "without": {
+        "fpr": 0.018664656854052136,
+        "recall": 0.47504178524642005,
+        "precision": 0.9615068117399652,
+        "accuracy": 0.7305618329492314,
+        "fp": 421,
+        "tp": 10516,
+        "fn": 11621,
+        "tn": 22135
+      },
+      "with": {
+        "fpr": 0.016359283560915056,
+        "recall": 0.4614446401951484,
+        "precision": 0.9651360544217688,
+        "accuracy": 0.7249904906808673,
+        "fp": 369,
+        "tp": 10215,
+        "fn": 11922,
+        "tn": 22187
+      },
+      "fresh_detection_without": 0.58,
+      "fresh_detection_with": 0.58,
+      "fresh_lost_to_allowlist": 0,
+      "test_fp_removed": 52,
+      "test_tp_lost": 301,
+      "recall_kaggle_without": 0.36132341110217214,
+      "recall_kaggle_with": 0.3323612228479485,
+      "n_malicious_kaggle": 9944,
+      "recall_phishtank_phiusiil_without": 0.5677847945542525,
+      "recall_phishtank_phiusiil_with": 0.5667186090379726,
+      "n_malicious_phishtank_phiusiil": 12193
+    },
+    "distilbert": {
+      "threshold": 0.930962085723877,
+      "without": {
+        "fpr": 0.02190104628480227,
+        "recall": 0.6907440032524732,
+        "precision": 0.9687044662654418,
+        "accuracy": 0.8357684648602689,
+        "fp": 494,
+        "tp": 15291,
+        "fn": 6846,
+        "tn": 22062
+      },
+      "with": {
+        "fpr": 0.0193740024827097,
+        "recall": 0.6593486018882414,
+        "precision": 0.9709306193041974,
+        "accuracy": 0.8214932987268699,
+        "fp": 437,
+        "tp": 14596,
+        "fn": 7541,
+        "tn": 22119
+      },
+      "fresh_detection_without": 0.9533333333333334,
+      "fresh_detection_with": 0.9533333333333334,
+      "fresh_lost_to_allowlist": 0,
+      "test_fp_removed": 57,
+      "test_tp_lost": 695,
+      "recall_kaggle_without": 0.627413515687852,
+      "recall_kaggle_with": 0.5600362027353177,
+      "n_malicious_kaggle": 9944,
+      "recall_phishtank_phiusiil_without": 0.7423931764126958,
+      "recall_phishtank_phiusiil_with": 0.7403428196506192,
+      "n_malicious_phishtank_phiusiil": 12193
+    },
+    "any_of_three": {
+      "threshold": null,
+      "without": {
+        "fpr": 0.043181415144529174,
+        "recall": 0.7247142792609658,
+        "precision": 0.9427631192337075,
+        "accuracy": 0.841854429105229,
+        "fp": 974,
+        "tp": 16043,
+        "fn": 6094,
+        "tn": 21582
+      },
+      "with": {
+        "fpr": 0.038127327540344036,
+        "recall": 0.6911053891674572,
+        "precision": 0.9467788848319821,
+        "accuracy": 0.8277582619202112,
+        "fp": 860,
+        "tp": 15299,
+        "fn": 6838,
+        "tn": 21696
+      },
+      "fresh_detection_without": 0.9766666666666667,
+      "fresh_detection_with": 0.9766666666666667,
+      "fresh_lost_to_allowlist": 0,
+      "test_fp_removed": 114,
+      "test_tp_lost": 744,
+      "recall_kaggle_without": 0.669549477071601,
+      "recall_kaggle_with": 0.5974456958970233,
+      "n_malicious_kaggle": 9944,
+      "recall_phishtank_phiusiil_without": 0.7697039284835562,
+      "recall_phishtank_phiusiil_with": 0.7674895431805134,
+      "n_malicious_phishtank_phiusiil": 12193
+    }
+  },
+  "trusted_by_split_and_source": {
+    "val": {
+      "legitimate/kaggle": 2086,
+      "legitimate/phiusiil": 198,
+      "malicious/kaggle": 1061,
+      "malicious/phishtank": 15,
+      "malicious/phiusiil": 10
+    },
+    "test": {
+      "legitimate/kaggle": 1806,
+      "legitimate/phiusiil": 193,
+      "malicious/kaggle": 950,
+      "malicious/phishtank": 15,
+      "malicious/phiusiil": 24
+    }
+  }
+}

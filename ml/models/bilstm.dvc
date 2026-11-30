@@ -1,0 +1,6 @@
+outs:
+- md5: 78e829a8104d1cf7753b488b8d21e120.dir
+  size: 853645
+  nfiles: 4
+  hash: md5
+  path: bilstm

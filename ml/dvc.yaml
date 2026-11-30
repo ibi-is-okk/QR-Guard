@@ -1,0 +1,147 @@
+stages:
+  download:
+    cmd: python scripts/download_data.py
+    deps:
+      - scripts/download_data.py
+    outs:
+      - data/raw:
+          persist: true
+
+  prepare:
+    cmd: python scripts/prepare.py
+    deps:
+      - scripts/prepare.py
+      - scripts/common.py
+      - src/qrguard_ml/features.py
+      - data/raw
+      - data/fresh
+    params:
+      - prepare
+    outs:
+      - data/processed
+    metrics:
+      - reports/prepare_stats.json:
+          cache: false
+
+  train_classical:
+    cmd: python scripts/train_classical.py
+    deps:
+      - scripts/train_classical.py
+      - scripts/common.py
+      - src/qrguard_ml/features.py
+      - data/processed/train.csv
+      - data/processed/val.csv
+    params:
+      - features
+      - train
+    outs:
+      - models/lr.joblib
+      - models/rf.joblib
+      - models/xgb.json
+      - models/char_lr.joblib
+      - models/thresholds.json
+      - models/feature_names.json
+      - models/train_info.json
+
+  evaluate:
+    cmd: python scripts/evaluate.py
+    deps:
+      - scripts/evaluate.py
+      - scripts/common.py
+      - src/qrguard_ml/features.py
+      - src/qrguard_ml/predict.py
+      - src/qrguard_ml/transformer.py
+      - data/processed/test.csv
+      - data/fresh
+      - models/lr.joblib
+      - models/rf.joblib
+      - models/xgb.json
+      - models/char_lr.joblib
+      - models/thresholds.json
+      - models/feature_names.json
+      - models/train_info.json
+    params:
+      - evaluate
+    # Per-URL scores are large and stay in DVC; metrics JSON and figures are small and
+    # kept in git (cache: false) so results are readable on GitHub.
+    outs:
+      - reports/scores
+      - reports/figures/logistic_regression_cm.png:
+          cache: false
+      - reports/figures/logistic_regression_roc.png:
+          cache: false
+      - reports/figures/random_forest_cm.png:
+          cache: false
+      - reports/figures/random_forest_roc.png:
+          cache: false
+      - reports/figures/xgboost_cm.png:
+          cache: false
+      - reports/figures/xgboost_roc.png:
+          cache: false
+      - reports/figures/char_ngram_lr_cm.png:
+          cache: false
+      - reports/figures/char_ngram_lr_roc.png:
+          cache: false
+    metrics:
+      - reports/metrics/logistic_regression.json:
+          cache: false
+      - reports/metrics/random_forest.json:
+          cache: false
+      - reports/metrics/xgboost.json:
+          cache: false
+      - reports/metrics/char_ngram_lr.json:
+          cache: false
+
+  # All 8 models side by side. reports/colab/{metrics,figures} (git) and reports/colab/scores
+  # (`dvc add`) come from scripts/import_colab_results.py, so run that first.
+  compare:
+    cmd: python scripts/compare.py
+    deps:
+      - scripts/compare.py
+      - reports/metrics/logistic_regression.json
+      - reports/metrics/random_forest.json
+      - reports/metrics/xgboost.json
+      - reports/metrics/char_ngram_lr.json
+      - reports/scores
+      - reports/colab/metrics
+      - reports/colab/scores
+    outs:
+      - reports/figures/comparison_recall_fresh.png:
+          cache: false
+      - reports/figures/comparison_roc.png:
+          cache: false
+      - reports/figures/comparison_latency_auc.png:
+          cache: false
+      - reports/comparison.csv:
+          cache: false
+
+  # Known-good domain allowlist (Tranco top N, list ID pinned in params.yaml).
+  allowlist:
+    cmd: python scripts/build_allowlist.py
+    deps:
+      - scripts/build_allowlist.py
+      - src/qrguard_ml/allowlist.py
+      - src/qrguard_ml/features.py
+    params:
+      - allowlist
+    outs:
+      - data/allowlist:
+          persist: true      # keep the downloaded list; the script re-downloads only if the pinned ID changes
+      - models/allowlist.json
+
+  # Deployed models with vs without the allowlist (from saved scores; also logged to MLflow).
+  evaluate_allowlist:
+    cmd: python scripts/evaluate_allowlist.py
+    deps:
+      - scripts/evaluate_allowlist.py
+      - src/qrguard_ml/allowlist.py
+      - models/allowlist.json
+      - models/thresholds.json
+      - models/distilbert
+      - data/processed/val.csv
+      - data/processed/test.csv
+      - reports/scores
+      - reports/colab/scores
+    metrics:
+      - reports/metrics/allowlist_effect.json:
+          cache: false

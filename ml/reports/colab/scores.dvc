@@ -1,0 +1,6 @@
+outs:
+- md5: d650e8d62a37b04b631ef133a8aba184.dir
+  size: 19279526
+  nfiles: 12
+  hash: md5
+  path: scores
