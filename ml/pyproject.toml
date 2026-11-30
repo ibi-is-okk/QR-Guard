@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qrguard-ml"
+version = "0.1.0"
+description = "QRGuard URL phishing classifiers (Random Forest, XGBoost, DistilBERT)"
+requires-python = ">=3.11"
+# scikit-learn and xgboost are pinned to the versions the artifacts in ml/models were
+# trained with: pickled / saved models are only guaranteed to load on the same version.
+dependencies = [
+    "numpy>=1.26",
+    "scikit-learn==1.9.1",
+    "xgboost==3.4.1",
+    "joblib>=1.3",
+    # Registered-domain parsing for the allowlist; uses its bundled Public Suffix List
+    # snapshot, so inference makes no network calls.
+    "tldextract==5.4.0",
+]
+
+[project.optional-dependencies]
+transformer = ["torch>=2.5", "transformers>=4.46"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

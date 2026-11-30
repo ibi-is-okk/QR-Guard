@@ -1,0 +1,6 @@
+outs:
+- md5: f3a92fcfbfc2a6a4c14a81722a645173.dir
+  size: 438677090
+  nfiles: 7
+  hash: md5
+  path: bert

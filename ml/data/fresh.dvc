@@ -1,0 +1,6 @@
+outs:
+- md5: e14e105897b6f7ded659ef8e5c45dc9e.dir
+  size: 20169
+  nfiles: 1
+  hash: md5
+  path: fresh

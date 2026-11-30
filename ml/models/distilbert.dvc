@@ -1,0 +1,6 @@
+outs:
+- md5: 293f65f27c9a021ffe6f8d7cb69a2ace.dir
+  size: 268550878
+  nfiles: 7
+  hash: md5
+  path: distilbert

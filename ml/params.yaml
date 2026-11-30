@@ -1,0 +1,54 @@
+prepare:
+  seed: 42
+  max_total: 300000          # both classes together, balanced 50/50
+  max_per_host: 50           # per host and class, so hosts cannot become labels
+  holdout_gap_days: 7        # drop PhishTank reports this close to the fresh snapshot
+  val_size: 0.15
+  test_size: 0.15
+  # Share caps inside the malicious class, so no single source dominates it.
+  malicious_source_caps:
+    kaggle: 0.45
+    phiusiil: 0.45
+    phishtank: 0.25
+
+features:
+  # Computed by extract_features but kept out of the model input; see prepare_stats.json
+  # (scheme presence differs between classes in the raw data, so it is a label shortcut).
+  exclude: [has_https]
+
+train:
+  seed: 42
+  deploy_fpr: 0.02            # threshold served by qrguard_ml
+  report_fprs: [0.01, 0.02, 0.05]
+  logistic_regression:
+    C: [0.1, 1.0, 10.0]
+    max_iter: 2000
+  random_forest:
+    n_estimators: 200
+    max_depth: [20, 40]
+    min_samples_leaf: [1, 3]
+  xgboost:
+    n_estimators: 600
+    max_depth: [6, 9]
+    learning_rate: 0.1
+    subsample: 0.9
+    colsample_bytree: 0.8
+    early_stopping_rounds: 30
+  char_ngram_lr:
+    ngram_min: 1              # scalars: list values are treated as grid axes
+    ngram_max: 5
+    min_df: 3
+    max_features: 500000
+    C: [1.0, 4.0]
+    max_iter: 3000
+
+evaluate:
+  latency_samples: 1000
+  seed: 42
+
+# Known-good domain layer applied in predict_url after the models run (see
+# src/qrguard_ml/allowlist.py for the user-content hosts it never trusts).
+allowlist:
+  enabled: true
+  top_n: 10000               # registered domains kept from the top of the Tranco list
+  tranco_list_id: 648JX      # pinned list (created 2026-11-29) so the allowlist is reproducible
