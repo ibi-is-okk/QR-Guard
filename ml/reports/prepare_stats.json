@@ -1,0 +1,172 @@
+{
+  "phiusiil_label_check": {
+    "well_known_rows": 2,
+    "share_label_1": 1.0
+  },
+  "phishtank_dropped_near_holdout": 1076,
+  "raw_rows_per_source_class": {
+    "kaggle/0": 428103,
+    "kaggle/1": 126631,
+    "phishtank/1": 41135,
+    "phiusiil/0": 134850,
+    "phiusiil/1": 100945
+  },
+  "dropped_shorteners": 16458,
+  "dropped_fresh_overlap": 9,
+  "fresh_holdout": {
+    "urls": 300,
+    "hosts": 226
+  },
+  "dropped_conflicting_urls": 4104,
+  "dropped_by_host_cap": 179307,
+  "after_cleaning_per_source_class": {
+    "kaggle/0": 270470,
+    "kaggle/1": 96453,
+    "phishtank/1": 16534,
+    "phiusiil/0": 133580,
+    "phiusiil/1": 92274
+  },
+  "bare_share": {
+    "malicious": 0.4971,
+    "legitimate": 0.4971,
+    "benign_roots_added": 0
+  },
+  "final_per_source_class": {
+    "kaggle/0": 94859,
+    "kaggle/1": 66816,
+    "phishtank/1": 16366,
+    "phiusiil/0": 55139,
+    "phiusiil/1": 66816
+  },
+  "shortcut_diagnostics": {
+    "legitimate/kaggle": {
+      "n": 94859,
+      "bare_share": 0.205,
+      "median_length": 44.0,
+      "p90_length": 95.0,
+      "top_tlds": {
+        "com": 0.694,
+        "org": 0.079,
+        "net": 0.049,
+        "ca": 0.028,
+        "edu": 0.025
+      }
+    },
+    "legitimate/phiusiil": {
+      "n": 55139,
+      "bare_share": 1.0,
+      "median_length": 15.0,
+      "p90_length": 22.0,
+      "top_tlds": {
+        "com": 0.508,
+        "org": 0.123,
+        "uk": 0.045,
+        "net": 0.03,
+        "de": 0.024
+      }
+    },
+    "malicious/kaggle": {
+      "n": 66816,
+      "bare_share": 0.248,
+      "median_length": 30.0,
+      "p90_length": 70.0,
+      "top_tlds": {
+        "com": 0.461,
+        "org": 0.059,
+        "net": 0.05,
+        "edu": 0.031,
+        "uk": 0.029
+      }
+    },
+    "malicious/phishtank": {
+      "n": 16366,
+      "bare_share": 0.466,
+      "median_length": 32.0,
+      "p90_length": 81.0,
+      "top_tlds": {
+        "com": 0.455,
+        "app": 0.126,
+        "dev": 0.097,
+        "io": 0.04,
+        "net": 0.018
+      }
+    },
+    "malicious/phiusiil": {
+      "n": 66816,
+      "bare_share": 0.754,
+      "median_length": 24.0,
+      "p90_length": 60.0,
+      "top_tlds": {
+        "com": 0.436,
+        "app": 0.067,
+        "co": 0.049,
+        "net": 0.032,
+        "ru": 0.03
+      }
+    },
+    "legitimate/ALL": {
+      "n": 149998,
+      "bare_share": 0.497,
+      "median_length": 26.0,
+      "p90_length": 82.0,
+      "top_tlds": {
+        "com": 0.626,
+        "org": 0.095,
+        "net": 0.042,
+        "uk": 0.027,
+        "ca": 0.022
+      }
+    },
+    "malicious/ALL": {
+      "n": 149998,
+      "bare_share": 0.497,
+      "median_length": 28.0,
+      "p90_length": 68.0,
+      "top_tlds": {
+        "com": 0.449,
+        "app": 0.044,
+        "net": 0.039,
+        "org": 0.038,
+        "co": 0.024
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "legitimate": 105051,
+      "malicious": 104998,
+      "hosts": 161193,
+      "per_source_class": {
+        "kaggle/0": 66493,
+        "kaggle/1": 46573,
+        "phishtank/1": 11566,
+        "phiusiil/0": 38558,
+        "phiusiil/1": 46859
+      }
+    },
+    "val": {
+      "legitimate": 22391,
+      "malicious": 22863,
+      "hosts": 34541,
+      "per_source_class": {
+        "kaggle/0": 14192,
+        "kaggle/1": 10299,
+        "phishtank/1": 2661,
+        "phiusiil/0": 8199,
+        "phiusiil/1": 9903
+      }
+    },
+    "test": {
+      "legitimate": 22556,
+      "malicious": 22137,
+      "hosts": 34542,
+      "per_source_class": {
+        "kaggle/0": 14174,
+        "kaggle/1": 9944,
+        "phishtank/1": 2139,
+        "phiusiil/0": 8382,
+        "phiusiil/1": 10054
+      }
+    }
+  }
+}

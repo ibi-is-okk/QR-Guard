@@ -1,0 +1,11 @@
+# Optional: DistilBERT inference and import_colab_results.py.
+# Pinned to the versions the Colab run (notebooks/train_deep_models.ipynb, NVIDIA L4) used,
+# so the saved artifacts load identically here. torch is a range because Colab ships a
+# CUDA build (+cu130); locally the CPU build is enough:
+#   pip install "torch>=2.14,<2.16" --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r ml/requirements-transformer.txt
+torch>=2.14,<2.16
+transformers==5.22.1
+tokenizers==0.23.3
+safetensors==0.8.0
+accelerate==1.15.0

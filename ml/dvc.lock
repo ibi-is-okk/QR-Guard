@@ -1,0 +1,411 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: python scripts/download_data.py
+    deps:
+    - path: scripts/download_data.py
+      hash: md5
+      md5: 18355ff34dc9eb03719e8dd1c4a7ada6
+      size: 5616
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: b36146a1813920cceb55650968c37e2f.dir
+      size: 110653594
+      nfiles: 3
+  prepare:
+    cmd: python scripts/prepare.py
+    deps:
+    - path: data/fresh
+      hash: md5
+      md5: e14e105897b6f7ded659ef8e5c45dc9e.dir
+      size: 20169
+      nfiles: 1
+    - path: data/raw
+      hash: md5
+      md5: b36146a1813920cceb55650968c37e2f.dir
+      size: 110653594
+      nfiles: 3
+    - path: scripts/common.py
+      hash: md5
+      md5: bea7723d9cf2a6a72b8fb6c85d921e8d
+      size: 1616
+    - path: scripts/prepare.py
+      hash: md5
+      md5: 69c108ac5102332181981dffc19be53d
+      size: 10667
+    - path: src/qrguard_ml/features.py
+      hash: md5
+      md5: 9910ac22107419e97ffb2cefb3b9c8da
+      size: 9770
+    params:
+      params.yaml:
+        prepare:
+          seed: 42
+          max_total: 300000
+          max_per_host: 50
+          holdout_gap_days: 7
+          val_size: 0.15
+          test_size: 0.15
+          malicious_source_caps:
+            kaggle: 0.45
+            phiusiil: 0.45
+            phishtank: 0.25
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 69edfa63cca4dfdf5a041acdd80d5fab.dir
+      size: 15406232
+      nfiles: 3
+    - path: reports/prepare_stats.json
+      hash: md5
+      md5: ac7e92f2119e7b901c4d4e39cc3fe6e1
+      size: 3823
+  train_classical:
+    cmd: python scripts/train_classical.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a135e49d502475559515bf483b544d72
+      size: 10779375
+    - path: data/processed/val.csv
+      hash: md5
+      md5: fa616cfa5130d8b65069238bf58c97e8
+      size: 2363361
+    - path: scripts/common.py
+      hash: md5
+      md5: bea7723d9cf2a6a72b8fb6c85d921e8d
+      size: 1616
+    - path: scripts/train_classical.py
+      hash: md5
+      md5: ccc1e32658db00d16b6020b804b9fd1d
+      size: 6223
+    - path: src/qrguard_ml/features.py
+      hash: md5
+      md5: 9910ac22107419e97ffb2cefb3b9c8da
+      size: 9770
+    params:
+      params.yaml:
+        features:
+          exclude:
+          - has_https
+        train:
+          seed: 42
+          deploy_fpr: 0.02
+          report_fprs:
+          - 0.01
+          - 0.02
+          - 0.05
+          logistic_regression:
+            C:
+            - 0.1
+            - 1.0
+            - 10.0
+            max_iter: 2000
+          random_forest:
+            n_estimators: 200
+            max_depth:
+            - 20
+            - 40
+            min_samples_leaf:
+            - 1
+            - 3
+          xgboost:
+            n_estimators: 600
+            max_depth:
+            - 6
+            - 9
+            learning_rate: 0.1
+            subsample: 0.9
+            colsample_bytree: 0.8
+            early_stopping_rounds: 30
+          char_ngram_lr:
+            ngram_min: 1
+            ngram_max: 5
+            min_df: 3
+            max_features: 500000
+            C:
+            - 1.0
+            - 4.0
+            max_iter: 3000
+    outs:
+    - path: models/char_lr.joblib
+      hash: md5
+      md5: 2c0adda5f0c7bccc77f1b9b1139273a5
+      size: 6380977
+    - path: models/feature_names.json
+      hash: md5
+      md5: 86d007636c657f9c50cc6db762280337
+      size: 977
+    - path: models/lr.joblib
+      hash: md5
+      md5: 0edc6523e691bbabbf3ff8f3516a1f8c
+      size: 2064
+    - path: models/rf.joblib
+      hash: md5
+      md5: 55ba9b0c6afdefadaf82277bba961068
+      size: 53900713
+    - path: models/thresholds.json
+      hash: md5
+      md5: c6a6a330fc8fe28a5faaa669ead7e2a3
+      size: 887
+    - path: models/train_info.json
+      hash: md5
+      md5: d9873d9903e8ce541bcac3c95bd14540
+      size: 3147
+    - path: models/xgb.json
+      hash: md5
+      md5: 892a9e549e05163312f537f5a9f66c0d
+      size: 6630608
+  evaluate:
+    cmd: python scripts/evaluate.py
+    deps:
+    - path: data/fresh
+      hash: md5
+      md5: e14e105897b6f7ded659ef8e5c45dc9e.dir
+      size: 20169
+      nfiles: 1
+    - path: data/processed/test.csv
+      hash: md5
+      md5: a1d2d1831b653fabb0ee9bfe593552e8
+      size: 2263496
+    - path: models/char_lr.joblib
+      hash: md5
+      md5: 2c0adda5f0c7bccc77f1b9b1139273a5
+      size: 6380977
+    - path: models/feature_names.json
+      hash: md5
+      md5: 86d007636c657f9c50cc6db762280337
+      size: 977
+    - path: models/lr.joblib
+      hash: md5
+      md5: 0edc6523e691bbabbf3ff8f3516a1f8c
+      size: 2064
+    - path: models/rf.joblib
+      hash: md5
+      md5: 55ba9b0c6afdefadaf82277bba961068
+      size: 53900713
+    - path: models/thresholds.json
+      hash: md5
+      md5: c6a6a330fc8fe28a5faaa669ead7e2a3
+      size: 887
+    - path: models/train_info.json
+      hash: md5
+      md5: d9873d9903e8ce541bcac3c95bd14540
+      size: 3147
+    - path: models/xgb.json
+      hash: md5
+      md5: 892a9e549e05163312f537f5a9f66c0d
+      size: 6630608
+    - path: scripts/common.py
+      hash: md5
+      md5: bea7723d9cf2a6a72b8fb6c85d921e8d
+      size: 1616
+    - path: scripts/evaluate.py
+      hash: md5
+      md5: b4f2e364a614cb19994ae25a2e7ef864
+      size: 8889
+    - path: src/qrguard_ml/features.py
+      hash: md5
+      md5: 9910ac22107419e97ffb2cefb3b9c8da
+      size: 9770
+    - path: src/qrguard_ml/predict.py
+      hash: md5
+      md5: f51741fa397abc170ecdb8eaff929711
+      size: 6399
+    - path: src/qrguard_ml/transformer.py
+      hash: md5
+      md5: 7de6d1b50b919b6b242153a32dd14d93
+      size: 5264
+    params:
+      params.yaml:
+        evaluate:
+          latency_samples: 1000
+          seed: 42
+    outs:
+    - path: reports/figures/char_ngram_lr_cm.png
+      hash: md5
+      md5: 3c6708c5b3733b6d9c14a80002d7127d
+      size: 28253
+    - path: reports/figures/char_ngram_lr_roc.png
+      hash: md5
+      md5: b213b644ab80b4d517d0c6218f17b73d
+      size: 30887
+    - path: reports/figures/logistic_regression_cm.png
+      hash: md5
+      md5: b1004fb0255cf402c809303afdc8bf4f
+      size: 29241
+    - path: reports/figures/logistic_regression_roc.png
+      hash: md5
+      md5: 90f2a338dd691cc1f4356f71876a0cd2
+      size: 33942
+    - path: reports/figures/random_forest_cm.png
+      hash: md5
+      md5: 1432d6c14af209b04d62c177b413265c
+      size: 27855
+    - path: reports/figures/random_forest_roc.png
+      hash: md5
+      md5: 8148c001d57508670c6f7cf60ceef6a0
+      size: 32320
+    - path: reports/figures/xgboost_cm.png
+      hash: md5
+      md5: 02fd1426769b45fd5a7ffb79174e0474
+      size: 27890
+    - path: reports/figures/xgboost_roc.png
+      hash: md5
+      md5: b6d2eb764ecaf2752d9523834a20e2df
+      size: 32017
+    - path: reports/metrics/char_ngram_lr.json
+      hash: md5
+      md5: 22b03667370c1ff02ee38d177c49b20b
+      size: 1216
+    - path: reports/metrics/logistic_regression.json
+      hash: md5
+      md5: c2984fe83c0ddc617cfc13582519cccf
+      size: 1224
+    - path: reports/metrics/random_forest.json
+      hash: md5
+      md5: 9f639c6655b5175b49a5d0df6be652cb
+      size: 1221
+    - path: reports/metrics/xgboost.json
+      hash: md5
+      md5: ffdc70e05dd59607d3d3d74b7ef4c595
+      size: 1212
+    - path: reports/scores
+      hash: md5
+      md5: 1f9b1f140505563f9516247205ae5bda.dir
+      size: 9307073
+      nfiles: 8
+  compare:
+    cmd: python scripts/compare.py
+    deps:
+    - path: reports/colab/metrics
+      hash: md5
+      md5: 5bb6f55526ecbb304e75e47d0d125e24.dir
+      size: 7064
+      nfiles: 4
+    - path: reports/colab/scores
+      hash: md5
+      md5: d650e8d62a37b04b631ef133a8aba184.dir
+      size: 19279526
+      nfiles: 12
+    - path: reports/metrics/char_ngram_lr.json
+      hash: md5
+      md5: 22b03667370c1ff02ee38d177c49b20b
+      size: 1216
+    - path: reports/metrics/logistic_regression.json
+      hash: md5
+      md5: c2984fe83c0ddc617cfc13582519cccf
+      size: 1224
+    - path: reports/metrics/random_forest.json
+      hash: md5
+      md5: 9f639c6655b5175b49a5d0df6be652cb
+      size: 1221
+    - path: reports/metrics/xgboost.json
+      hash: md5
+      md5: ffdc70e05dd59607d3d3d74b7ef4c595
+      size: 1212
+    - path: reports/scores
+      hash: md5
+      md5: 1f9b1f140505563f9516247205ae5bda.dir
+      size: 9307073
+      nfiles: 8
+    - path: scripts/compare.py
+      hash: md5
+      md5: a20497a22acbfd5938b08189ef61a81b
+      size: 10889
+    outs:
+    - path: reports/comparison.csv
+      hash: md5
+      md5: 64a04fcd426735f2b90765c4a001b036
+      size: 1182
+    - path: reports/figures/comparison_latency_auc.png
+      hash: md5
+      md5: 022f53e2e07bc12d7c782302f3a26ce6
+      size: 68658
+    - path: reports/figures/comparison_recall_fresh.png
+      hash: md5
+      md5: c8e2d4a8247898d96cc0c00cfb10846e
+      size: 103272
+    - path: reports/figures/comparison_roc.png
+      hash: md5
+      md5: 3e8940e919a66a950c5904e6fe80ce09
+      size: 222895
+  allowlist:
+    cmd: python scripts/build_allowlist.py
+    deps:
+    - path: scripts/build_allowlist.py
+      hash: md5
+      md5: b34b081a67ec287ad46eeb1ad04ead27
+      size: 4135
+    - path: src/qrguard_ml/allowlist.py
+      hash: md5
+      md5: 73ef52a51b393bd7f0e802c614dbb59d
+      size: 11239
+    - path: src/qrguard_ml/features.py
+      hash: md5
+      md5: 9910ac22107419e97ffb2cefb3b9c8da
+      size: 9770
+    params:
+      params.yaml:
+        allowlist:
+          enabled: true
+          top_n: 10000
+          tranco_list_id: 648JX
+    outs:
+    - path: data/allowlist
+      hash: md5
+      md5: 64cedfebe6264cb4b63d2363d8ec38c4.dir
+      size: 227854
+      nfiles: 2
+    - path: models/allowlist.json
+      hash: md5
+      md5: a5e8cbce255522c5953c76a9229f9166
+      size: 217441
+  evaluate_allowlist:
+    cmd: python scripts/evaluate_allowlist.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: a1d2d1831b653fabb0ee9bfe593552e8
+      size: 2263496
+    - path: data/processed/val.csv
+      hash: md5
+      md5: fa616cfa5130d8b65069238bf58c97e8
+      size: 2363361
+    - path: models/allowlist.json
+      hash: md5
+      md5: a5e8cbce255522c5953c76a9229f9166
+      size: 217441
+    - path: models/distilbert
+      hash: md5
+      md5: 293f65f27c9a021ffe6f8d7cb69a2ace.dir
+      size: 268550878
+      nfiles: 7
+    - path: models/thresholds.json
+      hash: md5
+      md5: c6a6a330fc8fe28a5faaa669ead7e2a3
+      size: 887
+    - path: reports/colab/scores
+      hash: md5
+      md5: d650e8d62a37b04b631ef133a8aba184.dir
+      size: 19279526
+      nfiles: 12
+    - path: reports/scores
+      hash: md5
+      md5: 1f9b1f140505563f9516247205ae5bda.dir
+      size: 9307073
+      nfiles: 8
+    - path: scripts/evaluate_allowlist.py
+      hash: md5
+      md5: 75854dffb3cd8d500afe3d1529b5f4d5
+      size: 7729
+    - path: src/qrguard_ml/allowlist.py
+      hash: md5
+      md5: 73ef52a51b393bd7f0e802c614dbb59d
+      size: 11239
+    outs:
+    - path: reports/metrics/allowlist_effect.json
+      hash: md5
+      md5: b4ca7197875d86f10a2fe29da9418a2e
+      size: 5642

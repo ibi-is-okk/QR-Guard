@@ -1,0 +1,9 @@
+model,family,deployed,accuracy,precision,recall,f1,fpr,roc_auc,recall_at_1pct_fpr,recall_at_2pct_fpr,recall_at_5pct_fpr,fresh_openphish_detection,cpu_latency_ms,size_mb,latency_note
+logistic_regression,classical,no,0.6433,0.9366,0.3003,0.4547,0.02,0.7921,0.2183,0.3003,0.4135,0.5,1.0687,0.0021,"cpu, 1 thread"
+random_forest,classical,yes,0.7224,0.9572,0.4601,0.6215,0.0202,0.8659,0.3857,0.4601,0.5798,0.51,28.0807,53.9007,"cpu, 1 thread"
+xgboost,classical,yes,0.7306,0.9615,0.475,0.6359,0.0187,0.8693,0.4056,0.475,0.587,0.58,1.6268,6.6306,"cpu, 1 thread"
+char_ngram_lr,classical,no,0.8082,0.9672,0.6343,0.7661,0.0211,0.9326,0.5623,0.6343,0.7321,0.92,1.4472,6.381,"cpu, 1 thread"
+cnn,deep_learning,no,0.7865,0.9663,0.5895,0.7323,0.0202,0.9196,0.5077,0.5895,0.6965,0.82,2.8926,1.0458,"cpu, 1 thread"
+bilstm,deep_learning,no,0.7786,0.9648,0.5738,0.7197,0.0205,0.9145,0.5061,0.5738,0.6823,0.9367,2.5262,0.8536,"cpu, 1 thread"
+distilbert,transformer,yes,0.8358,0.9687,0.6907,0.8064,0.0219,0.949,0.6231,0.6907,0.7831,0.9533,63.0984,268.5509,"cpu, 1 thread"
+bert,transformer,no,0.8372,0.9697,0.693,0.8084,0.0212,0.9494,0.6155,0.693,0.7872,0.9633,129.1609,438.6771,"cpu, 1 thread"
