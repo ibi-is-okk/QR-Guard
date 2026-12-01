@@ -17,11 +17,25 @@ def assess_risk(intel: dict, ml: dict, resolution: dict) -> tuple[str, int | Non
     reasons = []
 
     # Confirmed intelligence matches always outrank ML output and every other signal.
+    
+    # Active confirmed intelligence matches always outrank ML output.
     if any(result.get("status") == "match" for result in intel.values()):
         for name, result in intel.items():
             if result.get("status") == "match":
-                reasons.append(f"Confirmed threat match from {name.replace('_', ' ').title()}.")
+                reasons.append(f"Confirmed active threat match from {name.replace('_', ' ').title()}.")
         return "dangerous", 100, reasons
+
+    # Historical or uncertain URLhaus records are retained as warning signals.
+    historical_intel = [
+        name for name, result in intel.items()
+        if result.get("status") in {"historical", "uncertain"}
+    ]
+
+    for name in historical_intel:
+        result = intel[name]
+        reasons.append(
+            f"{name.replace('_', ' ').title()}: {result.get('detail', 'Historical or uncertain threat record.')}"
+        )
 
     if resolution.get("status") == "blocked":
         return "suspicious", 75, ["The destination was blocked by URL safety policy and was not fetched or submitted to external threat services."]
@@ -59,8 +73,11 @@ def assess_risk(intel: dict, ml: dict, resolution: dict) -> tuple[str, int | Non
     if unavailable_intel:
         reasons.append("Some threat-intelligence checks were unavailable: " + ", ".join(unavailable_intel) + ".")
 
-    clean_count = sum(result.get("status") == "clean" for result in intel.values())
-    all_intel_clean = bool(intel) and clean_count == len(intel)
+    completed_intel = {"clean", "historical"}
+    all_intel_clean = bool(intel) and all(
+        result.get("status") in completed_intel
+        for result in intel.values()
+    )
     no_redirect_concern = resolution.get("status") == "resolved" and len(resolution.get("redirect_chain", [])) <= 1
     models_complete_or_disabled = all_selected_completed or all_models_disabled
 
@@ -70,5 +87,5 @@ def assess_risk(intel: dict, ml: dict, resolution: dict) -> tuple[str, int | Non
 
     if reasons and not no_redirect_concern:
         return "suspicious", 55, reasons
-    reasons.append("There is not enough completed evidence to label this URL Safe.")
+    reasons.append("All configured threat-intelligence checks completed without an active threat match, and the selected ML checks raised no malicious classification. Historical threat records may still be present. Safe means no active threat was detected by the checks performed, not that the URL is guaranteed safe.")
     return "unknown", None, reasons

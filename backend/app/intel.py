@@ -10,7 +10,7 @@ async def check_openphish(url: str) -> dict:
     now = time.time()
     if now - _openphish_cache["at"] > 900:
         try:
-            async with httpx.AsyncClient(timeout=settings.request_timeout_seconds, follow_redirects=False) as client:
+            async with httpx.AsyncClient(timeout=settings.request_timeout_seconds, follow_redirects=True) as client:
                 response = await client.get(settings.openphish_feed_url)
                 response.raise_for_status()
                 if len(response.content) > 10_000_000:
@@ -24,21 +24,70 @@ async def check_openphish(url: str) -> dict:
     match = url in _openphish_cache["urls"]
     return {"status": "match" if match else "clean", "match": match, "detail": "Exact URL found in OpenPhish feed." if match else "No exact URL match in the latest cached feed."}
 
+
 async def check_urlhaus(url: str) -> dict:
     settings = get_settings()
     if not settings.urlhaus_auth_key:
-        return {"status": "unavailable", "match": None, "detail": "URLhaus Auth-Key is not configured."}
+        return {
+            "status": "unavailable",
+            "match": None,
+            "detail": "URLhaus Auth-Key is not configured."
+        }
+
     try:
         async with httpx.AsyncClient(timeout=settings.request_timeout_seconds) as client:
-            response = await client.post("https://urlhaus-api.abuse.ch/v1/url/", data={"url": url}, headers={"Auth-Key": settings.urlhaus_auth_key})
+            response = await client.post(
+                "https://urlhaus-api.abuse.ch/v1/url/",
+                data={"url": url},
+                headers={"Auth-Key": settings.urlhaus_auth_key}
+            )
             response.raise_for_status()
             data = response.json()
-        matched = data.get("query_status") == "ok"
-        if data.get("query_status") not in {"ok", "no_results"}:
-            return {"status": "unavailable", "match": None, "detail": "URLhaus returned an unrecognized response."}
-        return {"status": "match" if matched else "clean", "match": matched, "detail": "URLhaus reports a known malicious URL." if matched else "No URLhaus match."}
+
+        query_status = data.get("query_status")
+
+        if query_status == "no_results":
+            return {
+                "status": "clean",
+                "match": False,
+                "url_status": None,
+                "detail": "No URLhaus match."
+            }
+
+        if query_status != "ok":
+            return {
+                "status": "unavailable",
+                "match": None,
+                "detail": "URLhaus returned an unrecognized response."
+            }
+
+        url_status = data.get("url_status", "unknown")
+
+        if url_status == "online":
+            status = "match"
+            detail = "URLhaus reports an active malicious URL."
+
+        elif url_status == "offline":
+            status = "historical"
+            detail = "URLhaus has a historical record for this URL, but it is reported offline."
+
+        else:
+            status = "uncertain"
+            detail = "URLhaus found a record, but its current URL status is unknown."
+
+        return {
+            "status": status,
+            "match": True,
+            "url_status": url_status,
+            "detail": detail
+        }
+
     except Exception as exc:
-        return {"status": "unavailable", "match": None, "detail": f"URLhaus unavailable ({type(exc).__name__})."}
+        return {
+            "status": "unavailable",
+            "match": None,
+            "detail": f"URLhaus unavailable ({type(exc).__name__})."
+        }
 
 async def check_google_safe_browsing(url: str) -> dict:
     settings = get_settings()
