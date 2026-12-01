@@ -1,7 +1,5 @@
 [core]
     remote = gdrive
     autostage = false
-['remote "localstore"']
-    url = ../../qrguard-dvc-store
 ['remote "gdrive"']
     url = gdrive://19vzdRdfpkHo8x9d3Z0BSW_tq0HKIQ5H0
