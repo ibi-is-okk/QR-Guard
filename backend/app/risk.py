@@ -78,7 +78,7 @@ def assess_risk(intel: dict, ml: dict, resolution: dict) -> tuple[str, int | Non
         result.get("status") in completed_intel
         for result in intel.values()
     )
-    no_redirect_concern = resolution.get("status") == "resolved" and len(resolution.get("redirect_chain", [])) <= 1
+    no_redirect_concern = resolution.get("status") == "resolved"
     models_complete_or_disabled = all_selected_completed or all_models_disabled
 
     if all_intel_clean and models_complete_or_disabled and no_redirect_concern:

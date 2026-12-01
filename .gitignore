@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 *.ipynb_checkpoints
@@ -17,6 +19,13 @@ ml/mlartifacts/
 # Node
 node_modules/
 dist/
+.vite/
+
+# Logs and temporary exports
+*.log
+tmp/
+temp/
+*.tmp
 
 # Environment files: keep examples only
 .env
@@ -27,3 +36,9 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+Thumbs.db
+
+# Private credentials and keys
+*.pem
+*.key
+*.p12
