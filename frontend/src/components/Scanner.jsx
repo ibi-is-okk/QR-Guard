@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Html5Qrcode } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { Camera, CameraOff, ImagePlus, RefreshCw, ScanLine, UploadCloud } from 'lucide-react';
 import SegmentedControl from './SegmentedControl.jsx';
 
@@ -7,6 +7,111 @@ const MODES = [
   { value: 'camera', label: 'Camera', icon: Camera },
   { value: 'upload', label: 'Upload image', icon: ImagePlus },
 ];
+
+const FILE_REGION_ID = 'qr-file-region';
+
+const canvasToFile = canvas => new Promise((resolve, reject) => {
+  canvas.toBlob(blob => {
+    if (!blob) {
+      reject(new Error('Canvas export failed.'));
+      return;
+    }
+    resolve(new File([blob], 'qr.png', { type: 'image/png' }));
+  }, 'image/png');
+});
+
+async function loadBitmap(file) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      return await createImageBitmap(file);
+    } catch {
+      // Fall through to the HTML Image fallback.
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  try {
+    return await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('The file could not be opened as an image.'));
+      img.src = url;
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function renderVariant(bitmap, maxSide) {
+  const width = bitmap.width;
+  const height = bitmap.height;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const drawnWidth = Math.max(1, Math.round(width * scale));
+  const drawnHeight = Math.max(1, Math.round(height * scale));
+  const margin = Math.round(Math.max(drawnWidth, drawnHeight) * 0.12);
+  const canvas = document.createElement('canvas');
+  canvas.width = drawnWidth + margin * 2;
+  canvas.height = drawnHeight + margin * 2;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, margin, margin, drawnWidth, drawnHeight);
+  return canvas;
+}
+
+async function decodeImageFile(file) {
+  const bitmap = await loadBitmap(file);
+
+  try {
+    const canvases = [1600, 1000, 700, 450].map(size => renderVariant(bitmap, size));
+
+    if ('BarcodeDetector' in window) {
+      try {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        for (const source of [bitmap, ...canvases]) {
+          const found = await detector.detect(source);
+          if (found.length && found[0].rawValue) return found[0].rawValue;
+        }
+      } catch {
+        // Fall through to html5-qrcode.
+      }
+    }
+
+    const reader = new Html5Qrcode(FILE_REGION_ID, {
+      verbose: false,
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+      useBarCodeDetectorIfSupported: true,
+    });
+
+    try {
+      const attempts = [file];
+      for (const canvas of canvases) {
+        try {
+          attempts.push(await canvasToFile(canvas));
+        } catch {
+          // Continue with the remaining canvas variants.
+        }
+      }
+
+      for (const attempt of attempts) {
+        try {
+          const text = await reader.scanFile(attempt, false);
+          if (text) return text;
+        } catch {
+          // Try the next original or prepared variant.
+        }
+      }
+    } finally {
+      try { reader.clear(); } catch { /* no-op */ }
+    }
+
+    throw new Error('No QR code could be read from that image.');
+  } finally {
+    if (typeof bitmap.close === 'function') bitmap.close();
+  }
+}
 
 export default function Scanner({ onDecoded, busy }) {
   const scannerRef = useRef(null);
@@ -36,7 +141,10 @@ export default function Scanner({ onDecoded, busy }) {
       if (!devices.length) throw new Error('No camera was found. Try image upload instead.');
       const selected = id || devices[0].id;
       setCameraId(selected);
-      const scanner = new Html5Qrcode('qr-camera-region', { verbose: false });
+      const scanner = new Html5Qrcode('qr-camera-region', {
+        verbose: false,
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+      });
       scannerRef.current = scanner;
       await scanner.start(selected, { fps: 10, qrbox: (w, h) => ({ width: Math.min(w, 260), height: Math.min(h, 260) }), aspectRatio: 1.0 }, (decoded) => { stopCamera(); onDecoded(decoded); }, () => {});
       setActive(true);
@@ -49,18 +157,27 @@ export default function Scanner({ onDecoded, busy }) {
 
   async function processFile(file) {
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setMessage('Please choose an image file.'); return; }
-    if (file.size > 10 * 1024 * 1024) { setMessage('Image is too large. Maximum size is 10 MB.'); return; }
+
+    if (!file.type.startsWith('image/')) {
+      setMessage('Please choose an image file.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage('Image is too large. Maximum size is 10 MB.');
+      return;
+    }
+
     await stopCamera();
-    const reader = new Html5Qrcode('qr-camera-region');
+
     try {
       setMessage('Reading QR code from image…');
-      const decoded = await reader.scanFile(file, true);
+      const decoded = await decodeImageFile(file);
       setMessage('QR code decoded. Sending it for security analysis…');
       onDecoded(decoded);
     } catch {
-      setMessage('No readable QR code was found in that image. Try a clearer image.');
-    } finally { try { reader.clear(); } catch { /* no-op */ } }
+      setMessage('No QR code could be read from that image. Try a sharper image where the whole QR code is visible with a white border.');
+    }
   }
 
   function changeMode(next) {
@@ -81,6 +198,18 @@ export default function Scanner({ onDecoded, busy }) {
       onDrop={e => { e.preventDefault(); setDragging(false); processFile(e.dataTransfer.files?.[0]); }}
     >
       <div id="qr-camera-region" className="camera-region"/>
+      <div
+        id={FILE_REGION_ID}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      />
       {active && <span className="viewfinder-badge"><i aria-hidden="true"/>Live</span>}
       {!active && <div className="viewfinder-placeholder">
         <div className="viewfinder-frame" aria-hidden="true">
